@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/director_arena.tscn" id="1_da"]
+[ext_resource type="Script" path="res://addons/godot_rl_agents/sync.gd" id="2_sync"]
+
+[node name="EvalDirector" type="Node2D"]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, 0)
+
+[node name="Sync" type="Node" parent="."]
+script = ExtResource("2_sync")
+control_mode = 1
+action_repeat = 30
+speed_up = 1.0
+
+[node name="DirArena0" parent="." instance=ExtResource("1_da")]
+position = Vector2(0, 0)
+arena_seed = 100

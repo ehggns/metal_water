@@ -1,0 +1,60 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/arena.tscn" id="1_arena"]
+[ext_resource type="Script" path="res://addons/godot_rl_agents/sync.gd" id="2_sync"]
+
+[node name="TrainPlayer" type="Node2D"]
+
+[node name="Sync" type="Node" parent="."]
+script = ExtResource("2_sync")
+control_mode = 1
+action_repeat = 8
+speed_up = 8.0
+
+[node name="Arena0" parent="." instance=ExtResource("1_arena")]
+position = Vector2(0, 0)
+episode_steps = 18060
+mode = 1
+arena_seed = 1
+
+[node name="Arena1" parent="." instance=ExtResource("1_arena")]
+position = Vector2(1200, 0)
+episode_steps = 18060
+mode = 1
+arena_seed = 2
+
+[node name="Arena2" parent="." instance=ExtResource("1_arena")]
+position = Vector2(2400, 0)
+episode_steps = 18060
+mode = 1
+arena_seed = 3
+
+[node name="Arena3" parent="." instance=ExtResource("1_arena")]
+position = Vector2(3600, 0)
+episode_steps = 18060
+mode = 1
+arena_seed = 4
+
+[node name="Arena4" parent="." instance=ExtResource("1_arena")]
+position = Vector2(0, 820)
+episode_steps = 18060
+mode = 1
+arena_seed = 5
+
+[node name="Arena5" parent="." instance=ExtResource("1_arena")]
+position = Vector2(1200, 820)
+episode_steps = 18060
+mode = 1
+arena_seed = 6
+
+[node name="Arena6" parent="." instance=ExtResource("1_arena")]
+position = Vector2(2400, 820)
+episode_steps = 18060
+mode = 1
+arena_seed = 7
+
+[node name="Arena7" parent="." instance=ExtResource("1_arena")]
+position = Vector2(3600, 820)
+episode_steps = 18060
+mode = 1
+arena_seed = 8

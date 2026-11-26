@@ -1,0 +1,44 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/director_arena.tscn" id="1_da"]
+[ext_resource type="Script" path="res://addons/godot_rl_agents/sync.gd" id="2_sync"]
+
+[node name="TrainDirector" type="Node2D"]
+
+[node name="Sync" type="Node" parent="."]
+script = ExtResource("2_sync")
+control_mode = 1
+action_repeat = 30
+speed_up = 8.0
+
+[node name="DirArena0" parent="." instance=ExtResource("1_da")]
+position = Vector2(0, 0)
+arena_seed = 1
+
+[node name="DirArena1" parent="." instance=ExtResource("1_da")]
+position = Vector2(1200, 0)
+arena_seed = 2
+
+[node name="DirArena2" parent="." instance=ExtResource("1_da")]
+position = Vector2(2400, 0)
+arena_seed = 3
+
+[node name="DirArena3" parent="." instance=ExtResource("1_da")]
+position = Vector2(3600, 0)
+arena_seed = 4
+
+[node name="DirArena4" parent="." instance=ExtResource("1_da")]
+position = Vector2(0, 820)
+arena_seed = 5
+
+[node name="DirArena5" parent="." instance=ExtResource("1_da")]
+position = Vector2(1200, 820)
+arena_seed = 6
+
+[node name="DirArena6" parent="." instance=ExtResource("1_da")]
+position = Vector2(2400, 820)
+arena_seed = 7
+
+[node name="DirArena7" parent="." instance=ExtResource("1_da")]
+position = Vector2(3600, 820)
+arena_seed = 8

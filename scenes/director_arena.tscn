@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/arena.tscn" id="1_arena"]
+[ext_resource type="Script" path="res://scripts/director_agent.gd" id="2_dir"]
+
+[node name="DirArena" instance=ExtResource("1_arena")]
+episode_steps = 18060
+mode = 2
+
+[node name="Controller" parent="Player"]
+policy_path = "res://data/models/player_policy.json"
+
+[node name="Director" type="Node2D" parent="."]
+script = ExtResource("2_dir")
