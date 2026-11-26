@@ -1,0 +1,75 @@
+[tools]
+python = "3.12"
+uv = "latest"
+
+[env]
+GODOT_BIN = "{{config_root}}/../Godot_v4.6.3-stable_linux.x86_64"
+_.file = ".env"
+
+[tasks.sync]
+description = "Create the venv and install locked Python deps"
+run = "uv sync"
+
+[tasks.lint]
+description = "Lint the Python sources (ruff)"
+run = "uv run ruff check python"
+
+[tasks.format]
+description = "Format the Python sources (ruff)"
+run = "uv run ruff format python"
+
+[tasks.format-check]
+description = "Check formatting without writing (CI gate)"
+run = "uv run ruff format --check python"
+
+[tasks.typecheck]
+description = "Static type check (ty)"
+run = "uv run ty check python"
+
+[tasks.check]
+description = "Run the full quality gate: lint + format-check + typecheck"
+depends = ["lint", "format-check", "typecheck"]
+
+[tasks.test]
+description = "Run all Godot tests headless (`mise run test -- <name filter>` for a subset)"
+run = "bash tests/run_all.sh"
+
+[tasks.replay]
+description = "Check that the game rules did not change: seeded replay vs. tests/replay_reference.csv"
+run = "bash tests/replay.sh"
+
+[tasks.train-player]
+description = "Phase 1: train the player-agent"
+run = "uv run metal-water train-player"
+
+[tasks.train-director]
+description = "Phase 2: train a director (pass -- --objective safe_pressure|near_miss)"
+run = "uv run metal-water train-director"
+
+[tasks.evaluate]
+description = "Roll out a trained director and log proxies (pass -- --objective safe_pressure|near_miss)"
+run = "uv run metal-water evaluate"
+
+[tasks.start]
+description = "Launch the human-playable game (WASD/arrows, auto-fire, R to restart)"
+run = '"$GODOT_BIN" --path . res://scenes/game.tscn'
+
+[tasks.start-debug]
+description = "Launch the game with the upper-left debug HUD visible"
+run = '"$GODOT_BIN" --path . res://scenes/game.tscn -- --debug-hud'
+
+[tasks.start-director]
+description = "Play with a trained director in-engine (`mise run start-director safe_pressure|near_miss`)"
+run = '"$GODOT_BIN" --path . res://scenes/game.tscn -- --director={{arg(name="objective")}} --debug-hud'
+
+[tasks.demo]
+description = "Watch a trained director live in a window (`mise run demo safe_pressure|near_miss`)"
+run = """
+rm -rf data/runs/director-{{arg(name='objective')}}-eval-s777
+uv run metal-water evaluate --objective {{arg(name='objective')}} --show --episodes 2 --seed 777 -v
+rm -rf data/runs/director-{{arg(name='objective')}}-eval-s777
+"""
+
+[tasks.analyze]
+description = "Compare runs and write a report"
+run = "uv run metal-water analyze"
