@@ -1,0 +1,67 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/arena.gd" id="1_arena"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="2_player"]
+[ext_resource type="Script" path="res://scripts/player_agent.gd" id="3_agent"]
+[ext_resource type="Script" path="res://scripts/spawner.gd" id="4_spawner"]
+[ext_resource type="Texture2D" path="res://assets/characters/player_idle.png" id="5_player"]
+[ext_resource type="Texture2D" path="res://assets/characters/player_walk_01.png" id="6_walk_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/player_walk_02.png" id="7_walk_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/player_walk_03.png" id="8_walk_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/player_walk_04.png" id="9_walk_4"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_player"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_player")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_walk_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_walk_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_walk_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_walk_4")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 10.0
+}]
+
+[node name="Arena" type="Node2D"]
+script = ExtResource("1_arena")
+
+[node name="Player" type="Node2D" parent="."]
+script = ExtResource("2_player")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player"]
+texture_filter = 1
+sprite_frames = SubResource("SpriteFrames_player")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="Controller" type="Node2D" parent="Player"]
+script = ExtResource("3_agent")
+
+[node name="Squad" type="Node2D" parent="."]
+
+[node name="Spawner" type="Node2D" parent="."]
+script = ExtResource("4_spawner")
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Projectiles" type="Node2D" parent="."]
+
+[node name="Orbs" type="Node2D" parent="."]
+
+[node name="Effects" type="Node2D" parent="."]
