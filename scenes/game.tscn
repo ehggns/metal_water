@@ -1,0 +1,127 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/arena.tscn" id="1_arena"]
+[ext_resource type="Script" path="res://scripts/game.gd" id="2_game"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="3_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_xp_background"]
+bg_color = Color(0.0156863, 0.133333, 0.164706, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_xp_fill"]
+bg_color = Color(0, 0.819608, 0.929412, 1)
+
+[node name="Game" type="Node2D"]
+script = ExtResource("2_game")
+
+[node name="Arena" parent="." instance=ExtResource("1_arena")]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+script = ExtResource("3_hud")
+
+[node name="XPBar" type="ProgressBar" parent="CanvasLayer"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 6.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_xp_background")
+theme_override_styles/fill = SubResource("StyleBox_xp_fill")
+max_value = 5.0
+step = 0.0
+show_percentage = false
+
+[node name="RunStatus" type="Label" parent="CanvasLayer"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 28.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.91, 0.86, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.07, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 2
+text = "LEVEL 1"
+
+[node name="ExtractionTime" type="Label" parent="CanvasLayer"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -100.0
+offset_top = 10.0
+offset_right = 100.0
+offset_bottom = 28.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.91, 0.86, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.07, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 1
+text = "EXTRACTION 05:00"
+
+[node name="HUD" type="Label" parent="CanvasLayer"]
+visible = false
+offset_left = 10.0
+offset_top = 12.0
+offset_right = 260.0
+offset_bottom = 120.0
+theme_override_colors/font_color = Color(0.91, 0.86, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.07, 1)
+theme_override_constants/outline_size = 2
+theme_override_constants/line_spacing = -1
+theme_override_font_sizes/font_size = 9
+text = ""
+
+[node name="SpecialistStats" type="Label" parent="CanvasLayer"]
+visible = false
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -205.0
+offset_top = 34.0
+offset_right = -10.0
+offset_bottom = 120.0
+theme_override_colors/font_color = Color(0.91, 0.86, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.07, 1)
+theme_override_constants/outline_size = 2
+theme_override_constants/line_spacing = -1
+theme_override_font_sizes/font_size = 9
+text = ""
+
+[node name="CenterMessage" type="Label" parent="CanvasLayer"]
+offset_left = 145.0
+offset_top = 132.0
+offset_right = 495.0
+offset_bottom = 230.0
+theme_override_colors/font_color = Color(0.94, 0.82, 0.38, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SOSPointer" type="Label" parent="CanvasLayer"]
+visible = false
+offset_right = 72.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(0.45, 0.84, 0.79, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.07, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 12
+text = "◆  SOS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Instructions" type="Label" parent="CanvasLayer"]
+offset_left = 10.0
+offset_top = 332.0
+offset_right = 630.0
+offset_bottom = 354.0
+theme_override_colors/font_color = Color(0.72, 0.69, 0.61, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.07, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 10
+text = "WASD / ARROWS  MOVE     AUTO WEAPONS     STOP BY SOS TO RESCUE     R  RESTART"
+horizontal_alignment = 1
