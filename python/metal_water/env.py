@@ -28,6 +28,7 @@ def launch_godot(
     show: bool,
     action_repeat: int = 8,
     extra_args: dict[str, str] | None = None,
+    movie: str | None = None,
 ) -> subprocess.Popen:
     """Start the Godot binary on ``scene`` with the training flags.
 
@@ -39,6 +40,7 @@ def launch_godot(
         show: open a window; otherwise run headless without rendering.
         action_repeat: physics frames each action is held.
         extra_args: more ``--key=value`` flags for the scene's agents.
+        movie: write every rendered frame to this file (Godot Movie Maker).
 
     Returns:
         The running Godot process.
@@ -55,6 +57,8 @@ def launch_godot(
     ]
     if not show:
         cmd += ["--headless", "--disable-render-loop"]
+    if movie:
+        cmd += ["--write-movie", movie]
     for key, value in (extra_args or {}).items():
         cmd.append(f"--{key}={value}")
     return subprocess.Popen(cmd)
@@ -102,6 +106,7 @@ def make_env(
     processes: int = 1,
     monitor_path: str | None = None,
     extra_args: dict[str, str] | None = None,
+    movie: str | None = None,
 ) -> tuple[VecEnv, Callable[[], None]]:
     """Start ``processes`` Godot instances and return ``(env, stop)``.
 
@@ -118,6 +123,7 @@ def make_env(
             show=show,
             action_repeat=action_repeat,
             extra_args=extra_args,
+            movie=movie,
         )
         for index in range(processes)
     ]

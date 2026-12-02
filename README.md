@@ -181,6 +181,7 @@ This order is part of the rules. A change of the order changes the rules.
 | WorldView | `world_view.gd` | Floor and props from a hash of (cell, seed) | `draw`, `props_in`, `chunk_of` |
 | Hud | `hud.gd` | Human screen and level-up menu input | `refresh`, `update_sos_pointers`, `refresh_upgrade_menu` |
 | Game | `game.gd` | Human session: camera, director, logging, timer, restart | none |
+| EvalView | `eval_view.gd` | Evaluation window: camera, overlay with director and levers | none |
 
 - `Squad`, `Combat` and `Effects` have state. They are `RefCounted` objects that
   `Arena._ready` creates.
@@ -404,6 +405,18 @@ mise run analyze
 Training overwrites the models in `data/models/`. `--help` shows the options of each command:
 `--speedup N`, `--show`, `--seed N`, `-v`.
 
+### Record a video
+
+`--record FILE` shows the evaluation window and writes each frame to `FILE` with Godot's Movie
+Maker. The camera follows the player, and an overlay shows the director, time, HP, squad and
+the six levers. A recorded run saves no data in `data/runs/`. With the same seed, all runs
+start the same way, so the videos can be shown side by side:
+
+```bash
+mise run evaluate -- --objective near_miss --episodes 1 --seed 100 --speedup 1 --record near_miss.avi
+ffmpeg -i near_miss.avi -c:v libx264 -crf 20 near_miss.mp4   # the .avi file is large
+```
+
 ---
 
 ## 5. Tests
@@ -452,7 +465,7 @@ metal_water/
 │   ├── train_player.tscn         #   8 arenas + Sync: player training
 │   ├── director_arena.tscn       #   one arena with the frozen player and a director
 │   ├── train_director.tscn       #   8 director arenas + Sync: director training
-│   └── eval_director.tscn        #   1 director arena + camera: evaluation and display
+│   └── eval_director.tscn        #   1 director arena + camera and overlay: evaluation and video
 ├── scripts/                      # game code, one job for each file (§2.4)
 ├── tests/                        # Godot tests and the seeded replay
 ├── tools/rerun_pipeline.sh       # all pipeline steps

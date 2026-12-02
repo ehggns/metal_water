@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from enum import StrEnum
+from pathlib import Path
 from typing import Annotated
 
 import typer
@@ -97,6 +98,10 @@ def evaluate(
     force: Annotated[
         bool, typer.Option("--force", help="Overwrite an existing run for this objective+seed.")
     ] = False,
+    record: Annotated[
+        Path | None,
+        typer.Option(help="Write the run to this video file (.avi) instead of saving run data."),
+    ] = None,
     verbose: Annotated[bool, typer.Option("--verbose", "-v", help="Narrate progress.")] = False,
 ) -> None:
     """Run a director deterministically and log one proxy row per step to data/runs."""
@@ -109,6 +114,7 @@ def evaluate(
         speedup=speedup,
         show=show,
         force=force,
+        record=record,
         verbose=verbose,
     )
 

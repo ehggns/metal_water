@@ -31,11 +31,13 @@ def evaluate_director(
     show: bool,
     verbose: bool,
     force: bool = False,
+    record: Path | None = None,
 ) -> None:
     """Run a director for ``episodes`` episodes and write metrics.csv and manifest.json.
 
     The run goes to ``data/runs/director-<objective>-eval-s<seed>/``. ``objective="baseline"``
-    loads no model, so Godot keeps the default levers (the authored game).
+    loads no model, so Godot keeps the default levers (the authored game). With
+    ``record``, Godot writes the run to that video file and no run data is saved.
 
     Raises:
         FileExistsError: the run directory has data and ``force`` is False.
@@ -46,7 +48,7 @@ def evaluate_director(
 
     run_id = f"director-{objective}-eval-s{seed}"
     existing = RUNS_DIR / run_id
-    if not force and existing.exists() and any(existing.iterdir()):
+    if record is None and not force and existing.exists() and any(existing.iterdir()):
         raise FileExistsError(f"{existing} already contains a run; pass --force to overwrite")
 
     model_path = MODELS_DIR / f"director_{objective}_ppo"
@@ -60,9 +62,10 @@ def evaluate_director(
         EVAL_SCENE,
         seed=seed,
         speedup=speedup,
-        show=show,
+        show=show or record is not None,
         action_repeat=DIRECTOR_ACTION_REPEAT,
         extra_args={"objective": objective},
+        movie=str(record.resolve()) if record else None,
     )
 
     rows: list[dict[str, float]] = []
@@ -99,6 +102,9 @@ def evaluate_director(
         env.close()
         stop()
 
+    if record is not None:
+        log.info("wrote the video to %s", record)
+        return
     directory = run_dir(run_id)
     pd.DataFrame(rows).to_csv(directory / "metrics.csv", index=False)
     _write_manifest(

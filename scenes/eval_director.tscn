@@ -1,9 +1,18 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/director_arena.tscn" id="1_da"]
 [ext_resource type="Script" path="res://addons/godot_rl_agents/sync.gd" id="2_sync"]
+[ext_resource type="Script" path="res://scripts/eval_view.gd" id="3_view"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_overlay"]
+content_margin_left = 4.0
+content_margin_top = 3.0
+content_margin_right = 4.0
+content_margin_bottom = 3.0
+bg_color = Color(0.08, 0.08, 0.07, 0.7)
 
 [node name="EvalDirector" type="Node2D"]
+script = ExtResource("3_view")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(0, 0)
@@ -17,3 +26,14 @@ speed_up = 1.0
 [node name="DirArena0" parent="." instance=ExtResource("1_da")]
 position = Vector2(0, 0)
 arena_seed = 100
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="Label" type="Label" parent="CanvasLayer"]
+offset_left = 10.0
+offset_top = 10.0
+theme_override_colors/font_color = Color(0.91, 0.86, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.07, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBox_overlay")
