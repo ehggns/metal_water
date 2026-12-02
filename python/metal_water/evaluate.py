@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import time
-from importlib.metadata import PackageNotFoundError, version
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any, cast
 
@@ -14,7 +14,7 @@ import pandas as pd
 from stable_baselines3 import PPO
 
 from metal_water.env import make_env
-from metal_water.paths import MODELS_DIR, RUNS_DIR, ensure_dirs, run_dir
+from metal_water.paths import MODELS_DIR, RUNS_DIR, run_dir
 from metal_water.training import DIRECTOR_ACTION_REPEAT
 
 EVAL_SCENE = "res://scenes/eval_director.tscn"
@@ -44,7 +44,6 @@ def evaluate_director(
         FileNotFoundError: the director model is missing.
     """
     logging.basicConfig(level=logging.INFO if verbose else logging.WARNING, format="%(message)s")
-    ensure_dirs()
 
     run_id = f"director-{objective}-eval-s{seed}"
     existing = RUNS_DIR / run_id
@@ -136,13 +135,6 @@ def _write_manifest(
         "steps": steps,
         "model": model,
         "created_unix": time.time(),
-        "versions": {pkg: _safe_version(pkg) for pkg in ("godot-rl", "stable-baselines3", "torch")},
+        "versions": {pkg: version(pkg) for pkg in ("godot-rl", "stable-baselines3", "torch")},
     }
     (directory / "manifest.json").write_text(json.dumps(manifest, indent=2))
-
-
-def _safe_version(package: str) -> str:
-    try:
-        return version(package)
-    except PackageNotFoundError:
-        return "unknown"

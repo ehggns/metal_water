@@ -84,7 +84,7 @@ func _fire_friendly(
 	direction: Vector2,
 	damage: float,
 	effect_name: StringName,
-	projectile_speed := Player.PROJECTILE_SPEED,
+	projectile_speed: float,
 	show_flash := true,
 ) -> Projectile:
 	var shot := _spawn_projectile(origin, direction, projectile_speed, damage, false)

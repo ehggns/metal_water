@@ -16,11 +16,11 @@ const OBJECTIVES := ["safe_pressure", "near_miss", "baseline"]
 
 var _objective: DirectorObjective
 var _arena: Arena
-var _spawner: Spawner
 
 
 func _ready() -> void:
 	super()
+	_arena = get_parent()
 	objective_name = _resolve_objective(objective_name)
 	_objective = NearMissObjective.new() if objective_name == "near_miss" else SafePressureObjective.new()
 
@@ -41,15 +41,7 @@ func _resolve_objective(default_name: String) -> String:
 	return default_name
 
 
-func _ensure_refs() -> void:
-	if _arena == null:
-		_arena = get_parent() as Arena
-		_spawner = _arena.spawner
-		_player = _arena.player
-
-
 func get_obs() -> Dictionary:
-	_ensure_refs()
 	return {"obs": observe(_arena)}
 
 
@@ -74,15 +66,14 @@ static func observe(arena: Arena) -> Array[float]:
 
 ## The objective's reward for the last interval. Clears the per-interval counters.
 func get_reward() -> float:
-	_ensure_refs()
-	var p := _player as Player
+	var p := _arena.player
 	var dead := p.is_dead()
 	var signals := {
 		"hp_frac": p.hp / p.max_hp,
 		"dmg": p.dmg_taken_tick,
 		"kills": p.kills_tick,
 		"xp": p.xp_gained_tick,
-		"jackpots": _spawner.jackpots_tick,
+		"jackpots": _arena.spawner.jackpots_tick,
 		"near_miss": (p.min_hp_tick / p.max_hp) < NEAR_MISS_HP and not dead,
 		"min_hp_frac": p.min_hp_tick / p.max_hp,
 		"enemies": float(_arena.enemies_root.get_child_count()),
@@ -90,12 +81,11 @@ func get_reward() -> float:
 	}
 	var r := _objective.compute_reward(signals)
 	p.clear_tick_events()
-	_spawner.jackpots_tick = 0
+	_arena.spawner.jackpots_tick = 0
 	return r
 
 
 func get_info() -> Dictionary:
-	_ensure_refs()
 	return _arena.proxy_snapshot()
 
 
@@ -106,9 +96,8 @@ func get_action_space() -> Dictionary:
 
 
 func set_action(action) -> void:
-	_ensure_refs()
 	if objective_name != "baseline":
-		apply(_spawner, action["levers"])
+		apply(_arena.spawner, action["levers"])
 
 
 ## Maps each action value in [-1, 1] to its lever's range and sets it on `spawner`.

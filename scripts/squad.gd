@@ -34,11 +34,7 @@ func reset() -> void:
 
 ## The leader plus the following specialists.
 func size() -> int:
-	var following := 0
-	for squadmate in specialists:
-		if is_instance_valid(squadmate) and squadmate.is_following():
-			following += 1
-	return 1 + following
+	return 1 + following().size()
 
 
 ## The following specialists, in role order.
@@ -112,9 +108,7 @@ func heal(squadmate: Squadmate) -> void:
 ## The members that enemies can hit: the leader and following specialists.
 func damage_targets() -> Array[Node2D]:
 	var targets: Array[Node2D] = [_arena.player]
-	for member in specialists:
-		if member.is_following() and not member.is_queued_for_deletion():
-			targets.append(member)
+	targets.append_array(following())
 	return targets
 
 

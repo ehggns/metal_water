@@ -6,6 +6,7 @@ Starts headless Godot processes on consecutive ports and connects godot-rl's
 
 from __future__ import annotations
 
+import os
 import subprocess
 from collections.abc import Callable, Sequence
 from functools import partial
@@ -14,9 +15,9 @@ from godot_rl.core.godot_env import GodotEnv
 from godot_rl.wrappers.stable_baselines_wrapper import StableBaselinesGodotEnv
 from stable_baselines3.common.vec_env import VecEnv, VecMonitor
 
-from metal_water.paths import PROJECT_ROOT, godot_bin, godot_port
+from metal_water.paths import PROJECT_ROOT, godot_bin
 
-DEFAULT_PORT = godot_port()
+DEFAULT_PORT = int(os.environ.get("METAL_WATER_PORT", "11008"))
 
 
 def launch_godot(

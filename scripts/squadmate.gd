@@ -86,11 +86,7 @@ func recruit() -> void:
 
 
 ## Follows the leader (walking into its slot after a rescue), advances the cooldowns and animates.
-func tick(
-	delta: float,
-	leader_position: Vector2,
-	movement: Vector2,
-) -> void:
+func tick(delta: float, leader_position: Vector2, movement: Vector2) -> void:
 	_fire_cooldown = maxf(0.0, _fire_cooldown - delta)
 	if state != State.FOLLOWING:
 		return

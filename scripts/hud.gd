@@ -110,11 +110,8 @@ func _refresh_debug(remaining: int) -> void:
 func update_sos_pointers() -> void:
 	for index in sos_pointers.size():
 		var pointer := sos_pointers[index]
-		pointer.visible = arena.alive and arena.squad.size() < 3 and index < arena.squad.specialists.size()
-		if not pointer.visible:
-			continue
 		var recruit: Squadmate = arena.squad.specialists[index]
-		pointer.visible = recruit.is_waiting()
+		pointer.visible = arena.alive and arena.squad.size() < Squad.MAX_SIZE and recruit.is_waiting()
 		if not pointer.visible:
 			continue
 		pointer.text = "◆ SOS " + Squadmate.WEAPONS[recruit.role]["name"].to_upper()
@@ -189,7 +186,7 @@ func refresh_upgrade_menu() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not is_instance_valid(upgrade_panel) or not upgrade_panel.visible:
+	if not upgrade_panel.visible:
 		return
 	if event.is_action_pressed("move_up") or event.is_action_pressed("move_left"):
 		selected_upgrade = posmod(selected_upgrade - 1, arena.upgrade_choices.size())

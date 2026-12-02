@@ -24,7 +24,7 @@ func clear() -> void:
 func write_csv(path: String) -> bool:
 	if _rows.is_empty():
 		return false
-	_ensure_dir(path)
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		push_error(
@@ -40,9 +40,3 @@ func write_csv(path: String) -> bool:
 			values.append(str(row[field]))
 		file.store_csv_line(values)
 	return true
-
-
-func _ensure_dir(path: String) -> void:
-	var dir := path.get_base_dir()
-	if not DirAccess.dir_exists_absolute(dir):
-		DirAccess.make_dir_recursive_absolute(dir)

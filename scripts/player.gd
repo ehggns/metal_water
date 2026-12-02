@@ -195,13 +195,12 @@ func xp_to_next_level() -> float:
 
 
 func _draw() -> void:
-	if is_instance_valid(_health_bar):
-		_health_bar.queue_redraw()
+	_health_bar.queue_redraw()
 
 
 func _draw_health_bar() -> void:
 	var w := HP_BAR_WIDTH
 	var frac := hp / max_hp
 	_health_bar.draw_rect(Rect2(-w / 2.0, health_bar_y, w, 4.0), Color(0.15, 0.15, 0.15))
-	var color := Color("72d6c9") if heal_flash > 0.0 else Color(0.9, 0.25, 0.25)
+	var color := Squadmate.FRIENDLY_COLOR if heal_flash > 0.0 else Color(0.9, 0.25, 0.25)
 	_health_bar.draw_rect(Rect2(-w / 2.0, health_bar_y, w * frac, 4.0), color)

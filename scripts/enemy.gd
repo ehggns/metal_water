@@ -121,8 +121,6 @@ func setup(
 	_shot_cooldown = 0.8 if kind == Kind.RIFLE else 0.0
 	_walk_frames.assign(archetype["walk_frames"])
 	_walk_fps = archetype["walk_fps"]
-	_walk_time = 0.0
-	_hit_flash_time = 0.0
 	_sprite = Sprite2D.new()
 	_sprite.texture = _walk_frames[0]
 	_sprite.material = tier_material(kind, tier)
@@ -132,8 +130,6 @@ func setup(
 
 ## Moves toward the leader (Rifles keep their distance) and animates the walk.
 func tick(delta: float) -> void:
-	if _target == null:
-		return
 	_hit_flash_time = maxf(0.0, _hit_flash_time - delta)
 	_sprite.modulate = HIT_FLASH_COLOR if _hit_flash_time > 0.0 else Color.WHITE
 	_shot_cooldown = maxf(0.0, _shot_cooldown - delta)

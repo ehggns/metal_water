@@ -28,10 +28,8 @@ enum Mode { HUMAN, PLAYER_TRAINING, DIRECTOR }
 @onready var squad_root: Node2D = $Squad
 @onready var agent: PlayerAgent = $Player/Controller
 
-var director: AIController2D = null
 var episode_agent: AIController2D
 
-var auto_reset := false
 var run_time := 0.0
 var alive := true
 var pending_upgrades := 0
@@ -53,14 +51,12 @@ func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	rng.seed = hash([_cmdline_env_seed(), arena_seed])
 	queue_redraw()
-	director = get_node_or_null("Director")
 
-	auto_reset = mode != Mode.HUMAN
 	if mode == Mode.PLAYER_TRAINING:
 		agent.control_mode = AIController2D.ControlModes.TRAINING
 
-	if mode == Mode.DIRECTOR and director != null:
-		episode_agent = director
+	if mode == Mode.DIRECTOR:
+		episode_agent = $Director
 		agent.control_mode = AIController2D.ControlModes.HUMAN
 		agent.reset_after = episode_steps * 100
 	else:
@@ -166,16 +162,13 @@ func _simulate(delta: float) -> void:
 	if player.is_dead() or won or _ep_steps >= episode_steps:
 		alive = false
 		episode_agent.done = true
-		if auto_reset:
+		if mode != Mode.HUMAN:
 			episode_agent.needs_reset = true
 	elif pending_upgrades > 0:
 		_offer_upgrades()
-		while _agent_picks_upgrades() and not upgrade_choices.is_empty():
+		var agent_picks := agent.heuristic == "model" or agent.frozen_policy != null
+		while agent_picks and not upgrade_choices.is_empty():
 			choose_upgrade(rng.randi_range(0, upgrade_choices.size() - 1))
-
-
-func _agent_picks_upgrades() -> bool:
-	return agent.heuristic == "model" or agent.frozen_policy != null
 
 
 func _resolve_orbs(delta: float) -> void:
@@ -250,10 +243,10 @@ func nearest_orb(from: Vector2) -> XPOrb:
 func _nearest_child(root: Node, from: Vector2) -> Node2D:
 	var best: Node2D = null
 	var best_d := INF
-	for c in root.get_children():
-		if c.is_queued_for_deletion() or (c is CanvasItem and not (c as CanvasItem).visible):
+	for c: Node2D in root.get_children():
+		if c.is_queued_for_deletion() or not c.visible:
 			continue
-		var d := from.distance_squared_to((c as Node2D).position)
+		var d := from.distance_squared_to(c.position)
 		if d < best_d:
 			best_d = d
 			best = c

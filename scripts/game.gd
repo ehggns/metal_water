@@ -93,9 +93,7 @@ func _save_run() -> void:
 
 
 func _write_self_report_template(path: String) -> void:
-	var directory := path.get_base_dir()
-	if not DirAccess.dir_exists_absolute(directory):
-		DirAccess.make_dir_recursive_absolute(directory)
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		push_error(

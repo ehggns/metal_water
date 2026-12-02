@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
 
 import numpy as np
 import torch
@@ -13,7 +12,7 @@ from stable_baselines3.common.utils import set_random_seed
 
 from metal_water.env import make_env
 from metal_water.export import export_policy_to_json
-from metal_water.paths import MODELS_DIR, ensure_dirs, run_dir
+from metal_water.paths import MODELS_DIR, run_dir
 
 PLAYER_SCENE = "res://scenes/train_player.tscn"
 DIRECTOR_SCENE = "res://scenes/train_director.tscn"
@@ -55,15 +54,11 @@ class _SaveBest(BaseCallback):
             log.info("new best rolling reward %.3f at %d steps", mean, self.num_timesteps)
 
 
-def _configure_logging(verbose: bool) -> None:
-    logging.basicConfig(level=logging.INFO if verbose else logging.WARNING, format="%(message)s")
-
-
 def _train_ppo(
     *,
     scene: str,
     run_id: str,
-    model_name: str,
+    name: str,
     timesteps: int,
     seed: int,
     speedup: int,
@@ -73,16 +68,15 @@ def _train_ppo(
     n_steps: int,
     processes: int,
     extra_args: dict[str, str] | None = None,
-    on_trained: Callable[[PPO], None] | None = None,
     resume: bool = False,
 ) -> None:
-    """Train PPO on ``scene``, keep the best checkpoint and pass it to ``on_trained``.
+    """Train PPO on ``scene`` and keep the best checkpoint.
 
-    With ``resume``, training continues from the saved ``model_name`` for
-    ``timesteps`` more steps. The Godot processes are always stopped.
+    Saves ``<name>_ppo.zip`` and exports ``<name>_policy.json`` to data/models. With
+    ``resume``, training continues from the saved model for ``timesteps`` more steps.
+    The Godot processes are always stopped.
     """
-    _configure_logging(verbose)
-    ensure_dirs()
+    logging.basicConfig(level=logging.INFO if verbose else logging.WARNING, format="%(message)s")
     set_random_seed(seed)
     torch.set_num_threads(1)
     directory = run_dir(run_id)
@@ -97,7 +91,7 @@ def _train_ppo(
         monitor_path=str(directory / "monitor.csv"),
         extra_args=extra_args,
     )
-    path = str(MODELS_DIR / model_name)
+    path = str(MODELS_DIR / f"{name}_ppo")
     try:
         if resume:
             model = PPO.load(path, env=env, tensorboard_log=str(directory / "tb"))
@@ -124,9 +118,8 @@ def _train_ppo(
             model.save(path)
         else:
             model = PPO.load(path)
-        if on_trained is not None:
-            on_trained(model)
-        log.info("saved '%s' (best rolling reward %.3f) to %s", model_name, best.best, MODELS_DIR)
+        export_policy_to_json(model, MODELS_DIR / f"{name}_policy.json")
+        log.info("saved '%s' (best rolling reward %.3f) to %s", name, best.best, MODELS_DIR)
     finally:
         env.close()
         stop()
@@ -146,7 +139,7 @@ def train_player_agent(
     _train_ppo(
         scene=PLAYER_SCENE,
         run_id=f"player-s{seed}",
-        model_name="player_ppo",
+        name="player",
         timesteps=timesteps,
         seed=seed,
         speedup=speedup,
@@ -155,7 +148,6 @@ def train_player_agent(
         action_repeat=PLAYER_ACTION_REPEAT,
         n_steps=PLAYER_N_STEPS,
         processes=processes,
-        on_trained=lambda model: export_policy_to_json(model, MODELS_DIR / "player_policy.json"),
         resume=resume,
     )
 
@@ -174,7 +166,7 @@ def train_director_agent(
     _train_ppo(
         scene=DIRECTOR_SCENE,
         run_id=f"director-{objective}-s{seed}",
-        model_name=f"director_{objective}_ppo",
+        name=f"director_{objective}",
         timesteps=timesteps,
         seed=seed,
         speedup=speedup,
@@ -184,7 +176,4 @@ def train_director_agent(
         n_steps=DIRECTOR_N_STEPS,
         processes=processes,
         extra_args={"objective": objective},
-        on_trained=lambda model: export_policy_to_json(
-            model, MODELS_DIR / f"director_{objective}_policy.json"
-        ),
     )

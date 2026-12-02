@@ -21,19 +21,8 @@ def godot_bin() -> Path:
     return PROJECT_ROOT.parent / "Godot_v4.6.3-stable_linux.x86_64"
 
 
-def godot_port() -> int:
-    """The first Sync port: ``$METAL_WATER_PORT``, or 11008."""
-    return int(os.environ.get("METAL_WATER_PORT", "11008"))
-
-
 def run_dir(run_id: str) -> Path:
     """The directory of run ``run_id``, created when missing."""
     directory = RUNS_DIR / run_id
     directory.mkdir(parents=True, exist_ok=True)
     return directory
-
-
-def ensure_dirs() -> None:
-    """Create the runs, models and reports directories when missing."""
-    for directory in (RUNS_DIR, MODELS_DIR, REPORTS_DIR):
-        directory.mkdir(parents=True, exist_ok=True)

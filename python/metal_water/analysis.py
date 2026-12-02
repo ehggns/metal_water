@@ -74,15 +74,8 @@ def _load_eval_runs() -> pd.DataFrame:
     """All evaluation rows, labeled with their objective and run."""
     frames: list[pd.DataFrame] = []
     for directory in sorted(RUNS_DIR.glob("director-*-eval-*")):
-        csv = directory / "metrics.csv"
-        if not csv.exists():
-            continue
-        manifest_path = directory / "manifest.json"
-        objective = "unknown"
-        if manifest_path.exists():
-            objective = json.loads(manifest_path.read_text()).get("objective", "unknown")
-        frame = pd.read_csv(csv)
-        frame["objective"] = objective
+        frame = pd.read_csv(directory / "metrics.csv")
+        frame["objective"] = json.loads((directory / "manifest.json").read_text())["objective"]
         frame["run"] = directory.name
         frames.append(frame)
 
@@ -144,7 +137,7 @@ def _summarize(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
             low, high = _ci([_pair(rows, columns)])
             summary.loc[objective, [f"{metric}_lo", f"{metric}_hi"]] = low, high
     order = [name for name in CONDITION_ORDER if name in summary.index]
-    return summary.loc[order + [name for name in summary.index if name not in order]], episodes
+    return summary.loc[order], episodes
 
 
 def _differences(episodes: pd.DataFrame) -> pd.DataFrame:
@@ -213,11 +206,10 @@ def _ci(groups: list[tuple[np.ndarray, np.ndarray]]) -> tuple[float, float]:
 
 def _plot(summary: pd.DataFrame, path: Path) -> None:
     plt.switch_backend("Agg")
-    available = [column for column in PLOT_PROXIES if column in summary.columns]
-    values = summary[available].T
-    errors = np.zeros((len(summary.index), 2, len(available)))
+    values = summary[PLOT_PROXIES].T
+    errors = np.zeros((len(summary.index), 2, len(PLOT_PROXIES)))
     for i, objective in enumerate(summary.index):
-        for j, column in enumerate(available):
+        for j, column in enumerate(PLOT_PROXIES):
             if f"{column}_lo" in summary.columns:
                 center = summary.loc[objective, column]
                 errors[i, 0, j] = center - summary.loc[objective, f"{column}_lo"]
